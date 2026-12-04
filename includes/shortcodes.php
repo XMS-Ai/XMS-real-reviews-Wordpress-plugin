@@ -82,8 +82,8 @@ add_shortcode('real_reviews', function ($atts) {
             <?php foreach ($sources as $s => $c): ?>
             <button class="rr-tab" data-src="<?php echo esc_attr($s); ?>">
                 <div class="rr-tab-img-box">
-                    <img src="https://img.realreviewsbyrp.com/files/app-img/social-media/<?php echo esc_attr($s); ?>.jpg"
-                         onerror="this.src='https://img.realreviewsbyrp.com/files/app-img/social-media/default.jpg'"
+                    <img src="https://img.realreviewsbyrp.com/files/web/multimedia/app-img/social-media/<?php echo esc_attr($s); ?>.jpg"
+                         onerror="this.src='https://img.realreviewsbyrp.com/files/web/multimedia/app-img/social-media/default.jpg'"
                          alt="<?php echo esc_attr($s); ?>" loading="lazy">
                 </div>
                 <span><?php echo esc_html($c); ?></span>
@@ -384,7 +384,7 @@ add_shortcode('real_reviews_featured', function ($atts) {
                 <?php if ($date): ?><span><?php echo esc_html($date); ?></span><?php endif; ?>
             </div>
             <?php if ($src): ?>
-            <img src="https://img.realreviewsbyrp.com/files/app-img/social-media/<?php echo esc_attr($src); ?>.jpg"
+            <img src="https://img.realreviewsbyrp.com/files/web/multimedia/app-img/social-media/<?php echo esc_attr($src); ?>.jpg"
                  onerror="this.style.display='none'"
                  alt="<?php echo esc_attr($src); ?>"
                  loading="lazy"

@@ -1,7 +1,7 @@
 {
-  "version": "4.8",
+  "version": "4.9",
   "download_url": "https://github.com/XMS-Ai/XMS-real-reviews-Wordpress-plugin/archive/refs/heads/master.zip",
   "requires": "5.6",
   "tested": "6.7",
-  "changelog": "<ul><li><strong>Fix:</strong> Auto-updater now clears cache immediately when WordPress forces an update check</li></ul>"
+  "changelog": "<ul><li><strong>Fix:</strong> Updated social media logo URL across all review widgets</li></ul>"
 }
