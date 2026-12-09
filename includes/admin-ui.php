@@ -559,7 +559,7 @@ function rrsuite_panel_header($active_page) {
         </a>
         <div class="rr-header-right">
             <span class="rr-live-dot">LIVE</span>
-            <span class="rr-version">v4.0</span>
+            <span class="rr-version">v<?php echo esc_html(RR_SUITE_VERSION); ?></span>
         </div>
     </div>
 

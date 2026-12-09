@@ -1,7 +1,7 @@
 # Real Reviews Suite — Plugin Context for Claude
 
 ## Plugin Overview
-WordPress plugin v4.0 by Xperience Marketing Solutions.
+WordPress plugin by Xperience Marketing Solutions (current version: `RR_SUITE_VERSION` in `real-reviews-suite.php`).
 Displays reviews fetched from an external API in multiple widget formats.
 
 ## File Architecture

@@ -129,7 +129,9 @@ register_activation_hook(RR_SUITE_PATH . 'real-reviews-suite.php', function() {
    FETCH version.json DESDE GITHUB (CON CACHÉ 12H)
 ============================================================== */
 function rrsuite_get_remote_info() {
-    $cached = get_transient('rrsuite_update_info');
+    // "Check again" on Dashboard > Updates (?force-check=1) skips the cache.
+    $force = is_admin() && isset($_GET['force-check']) && current_user_can('update_plugins');
+    $cached = $force ? false : get_transient('rrsuite_update_info');
     if ($cached !== false) return $cached;
 
     $response = wp_remote_get(RR_SUITE_UPDATE_URL, [
