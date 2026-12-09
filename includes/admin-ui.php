@@ -762,6 +762,7 @@ add_action('admin_init', function() {
     register_setting('real_reviews_options', 'real_reviews_accent_color',   ['sanitize_callback' => 'sanitize_hex_color']);
     register_setting('real_reviews_options', 'real_reviews_section_title',  ['sanitize_callback' => 'sanitize_text_field']);
     register_setting('real_reviews_options', 'real_reviews_company_id',     ['sanitize_callback' => 'sanitize_text_field']);
+    register_setting('real_reviews_options', 'real_reviews_api_key',        ['sanitize_callback' => 'sanitize_text_field']);
 
     if (
         isset($_GET['page']) && $_GET['page'] === 'real-reviews-settings'
@@ -828,6 +829,13 @@ function real_reviews_settings_page() {
                                    value="<?php echo esc_attr($comp_id); ?>"
                                    placeholder="Com0000DEMO">
                             <p class="rr-hint">Your unique ID from the Real Reviews dashboard (e.g. <code>Com0000DEMO</code>).</p>
+                        </div>
+                        <div class="rr-field">
+                            <label class="rr-label">API Key</label>
+                            <input class="rr-input" type="password" autocomplete="off"
+                                   name="real_reviews_api_key"
+                                   value="<?php echo esc_attr(get_option('real_reviews_api_key', '')); ?>">
+                            <p class="rr-hint">Provided by Real Reviews. Required for the review form; it stays on this server and is never shown to visitors.</p>
                         </div>
                     </div>
                 </div>

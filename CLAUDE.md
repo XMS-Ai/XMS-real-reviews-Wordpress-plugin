@@ -21,7 +21,7 @@ assets/
 | Purpose          | Endpoint                                              | Method |
 |------------------|-------------------------------------------------------|--------|
 | Fetch reviews    | `https://api.realreviewsbyrp.com/6wlgncta5/{company_id}` | GET |
-| Submit review    | `https://api.realreviewsbyrp.com/24867dekf/`          | POST   |
+| Submit review    | `https://api.realreviewsbyrp.com/plugin/reviews` — called by WordPress PHP (`includes/form-handler.php`) with header `X-RR-Plugin-Key` = option `real_reviews_api_key`; `RR_SUITE_SUBMIT_URL` overrides the URL | POST   |
 | Platform images  | `https://img.realreviewsbyrp.com/files/app-img/social-media/{platform}.jpg` | GET |
 | Dashboard iframe | `https://client-area.realreviewsbyrp.com/`            | iframe |
 
@@ -46,6 +46,7 @@ Response may be raw JSON **or** `{"key": "<base64-encoded-json>"}` — handled b
 | `real_reviews_company_id`     | `Com0000DEMO`     | API identifier              |
 | `real_reviews_accent_color`   | `#f39c12`         | Star/highlight color        |
 | `real_reviews_section_title`  | `Customer Reviews`| Grid section heading        |
+| `real_reviews_api_key`        | empty             | Key for review submission (same as the API's `PLUGIN_API_KEY`); never sent to the browser |
 
 ## Transient Cache
 - Key: `rr_cache_{md5($api_url)}`
@@ -72,7 +73,7 @@ Response may be raw JSON **or** `{"key": "<base64-encoded-json>"}` — handled b
 - `initRRGrid(containerId, reviews[])` → renders masonry grid
 - `initRRCarousel(containerId, reviews[])` → renders carousel
 - `rrToggle(btn, cardId)` → expand/collapse long comments
-- `rrSubmit(companyId)` → submits form to API
+- `rrSubmit(companyId)` → submits the form to admin-ajax (companyId argument unused; WordPress sends its own option)
 
 ## Admin UI Conventions
 - All admin pages use `rrsuite-active` body class for full-width override
@@ -104,7 +105,7 @@ Response may be raw JSON **or** `{"key": "<base64-encoded-json>"}` — handled b
 2. The carousel only shows the **latest 9** reviews (`array_slice($all_reviews, 0, 9)`).
 3. Grid `container_id` uses `uniqid()` — supports multiple instances on same page.
 4. Form uses `btoa(unescape(encodeURIComponent(payload)))` encoding for POST body.
-5. No nonce on the review submission form (handled server-side by external API).
+5. Review form flow: browser → `admin-ajax.php` (`rr_submit_review`, `nopriv`, no login) → field checks → `wp_remote_post` to the API with the API key. No nonce/honeypot yet (planned as a later protection step).
 6. `oninput` inline handler on color picker syncs hex display — not a security issue (admin-only).
 
 ## Auto-Update System

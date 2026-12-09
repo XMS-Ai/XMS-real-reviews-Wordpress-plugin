@@ -109,16 +109,19 @@
 
         if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
 
-        var payload = JSON.stringify({
-            star: rrStar, nameUser: name, emailUser: email, MessageUser: message,
-            ReviewSite: 'RealReviewsbyRealPeople', ReviewUrl: window.location.href, CompanyId: companyId
-        });
+        /* The form posts to this WordPress site (admin-ajax, no login
+           needed); WordPress forwards it to the RealReviews API with the
+           API key from Settings, which never reaches the browser. */
+        var ajaxUrl = (window.rrSuiteForm && window.rrSuiteForm.ajaxUrl) || '/wp-admin/admin-ajax.php';
+        var fd = new FormData();
+        fd.append('action',   'rr_submit_review');
+        fd.append('star',     rrStar);
+        fd.append('name',     name);
+        fd.append('email',    email);
+        fd.append('message',  message);
+        fd.append('page_url', window.location.href);
 
-        fetch('https://api.realreviewsbyrp.com/24867dekf/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain' },
-            body: btoa(unescape(encodeURIComponent(payload)))
-        })
+        fetch(ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
         .then(function(res) { return res.text(); })
         .then(function(txt) {
             var data;
@@ -126,7 +129,7 @@
                 showResp('error', '⚠ Unexpected server response. Please try again.');
                 return;
             }
-            if (data && data.key) {
+            if (data && data.success) {
                 showResp('success', '🎉 Thank you! Your review has been submitted successfully.');
                 /* Reset */
                 rrStar = 0; step2Open = false;
