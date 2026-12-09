@@ -1,7 +1,7 @@
 {
-  "version": "4.9",
+  "version": "5.0",
   "download_url": "https://github.com/XMS-Ai/XMS-real-reviews-Wordpress-plugin/archive/refs/heads/master.zip",
   "requires": "5.6",
   "tested": "6.7",
-  "changelog": "<ul><li><strong>Fix:</strong> Updated social media logo URL across all review widgets</li></ul>"
+  "changelog": "<ul><li><strong>Fix:</strong> Review form submissions work again (they were rejected by the API's captcha). The form now sends reviews through your WordPress site instead of the visitor's browser; visitors still do not need to log in.</li><li><strong>New:</strong> API Key setting under Real Reviews &gt; Settings. Paste the key provided by Real Reviews; the review form needs it.</li></ul>"
 }
