@@ -76,7 +76,11 @@ function real_reviews_fetch_and_decode($api_url) {
     $first = json_decode($body, true);
     $decoded = null;
 
-    if (!is_array($first) || !isset($first['key'])) {
+    if (is_array($first) && isset($first['error']) && !isset($first['key'])) {
+        // The API answers {"error":1} (HTTP 200) when the company has no active
+        // reviews: that is an empty list, not a failure. Cached like any result.
+        $decoded = [];
+    } elseif (!is_array($first) || !isset($first['key'])) {
         $maybe = base64_decode($body, true);
         if ($maybe !== false) {
             $decoded = json_decode($maybe, true);
