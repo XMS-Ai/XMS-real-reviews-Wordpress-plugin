@@ -1,5 +1,10 @@
 # Real Reviews Suite — Plugin Context for Claude
 
+## Branches and CI
+
+- `dev` is the integration branch; `master` (production, read by the update checker) only accepts PRs from `dev` (`.github/workflows/master-only-from-dev.yml`).
+- `.github/workflows/ci.yml` runs `php -l` (PHP 8.3) on every PR into `dev`/`master` and every push to `dev`. There are no automated plugin unit tests yet; `tests/e2e/local-wordpress/` is a manual local run.
+
 ## Plugin Overview
 WordPress plugin by Xperience Marketing Solutions (current version: `RR_SUITE_VERSION` in `real-reviews-suite.php`).
 Displays reviews fetched from an external API in multiple widget formats.
