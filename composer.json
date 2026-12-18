@@ -1,0 +1,17 @@
+{
+    "name": "xms/real-reviews-suite",
+    "description": "Dev-only tooling (WordPress test suite). The plugin itself has no Composer runtime dependencies.",
+    "type": "wordpress-plugin",
+    "license": "proprietary",
+    "require-dev": {
+        "wp-phpunit/wp-phpunit": "^7.2",
+        "roots/wordpress-no-content": "^7.2",
+        "yoast/phpunit-polyfills": "^4.0"
+    },
+    "config": {
+        "allow-plugins": { "roots/wordpress-core-installer": true }
+    },
+    "extra": {
+        "wordpress-install-dir": "vendor/wordpress/wordpress"
+    }
+}

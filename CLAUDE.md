@@ -6,7 +6,9 @@
 ## Branches and CI
 
 - `dev` is the integration branch; `master` (production, read by the update checker) only accepts PRs from `dev` (`.github/workflows/master-only-from-dev.yml`).
-- `.github/workflows/ci.yml` runs `php -l` (PHP 8.3) on every PR into `dev`/`master` and every push to `dev`. There are no automated plugin unit tests yet; `tests/e2e/local-wordpress/` is a manual local run.
+- `.github/workflows/ci.yml` runs `php -l` and the PHPUnit suite (`tests/phpunit/`, official WordPress test suite via `wp-phpunit` + MariaDB) on every PR into `dev`/`master` and every push to `dev`. `tests/e2e/local-wordpress/` is a separate manual end-to-end run.
+- Tests never reach the network: `tests/phpunit/HttpMock.php` intercepts every `wp_remote_*` call through `pre_http_request`.
+- Review data printed inside `<script>` (JSON-LD, grid, carousel) must be encoded with `JSON_HEX_TAG | JSON_HEX_AMP`; tests enforce it.
 
 ## Plugin Overview
 WordPress plugin by Xperience Marketing Solutions (current version: `RR_SUITE_VERSION` in `real-reviews-suite.php`).

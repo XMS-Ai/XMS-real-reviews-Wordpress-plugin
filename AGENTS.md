@@ -13,7 +13,12 @@ rulesets, so a red PR cannot be merged.
 
 1. **Run the gate before declaring any change done and before opening or
    updating a PR.** Every command below must pass locally:
-   - `find . -type f -name '*.php' -not -path './tests/*' -print0 | xargs -0 -n1 php -l` (lint)
+   - `find . -path ./vendor -prune -o -type f -name '*.php' -print0 | xargs -0 -n1 php -l` (lint)
+   - Plugin tests (official WordPress test suite, needs a throwaway MariaDB):
+     `podman run -d --name rr-plugin-test-db -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=wordpress_tests -p 127.0.0.1:33061:3306 docker.io/library/mariadb:11`
+     (once; `docker` works too), then `composer install` (once) and
+     `vendor/bin/phpunit`. The suite drops every table in that database on
+     each run: never point `WP_TESTS_DB_*` at a real site.
 2. **Branch flow.** Work on a feature branch and open the PR into `dev`.
    `master` only accepts PRs from `dev` (the `source-branch-is-dev` check).
    Never push to `dev` or `master` directly and never bypass a ruleset.
