@@ -115,4 +115,33 @@ class ApiHandlerTest extends WP_UnitTestCase
         $this->assertStringNotContainsString('<script>alert(document.cookie)', $block);
         $this->assertSame(1, substr_count($block, '<script'), 'only the JSON-LD script element may be opened');
     }
+
+    /*
+     * API contract, verified against the RealReviews API code and a local run
+     * (2026-12-18): GET /6wlgncta5/{id} answers HTTP 200 {"error":1} when the
+     * company has no active reviews (or does not exist), and {"key": base64}
+     * otherwise. It never answers raw JSON or an empty list.
+     */
+    public function test_api_no_reviews_answer_is_an_empty_cached_list(): void
+    {
+        $this->respond_with(200, '{"error":1}');
+        $this->assertSame([], real_reviews_fetch_and_decode(rr_get_api_url()));
+        $this->assertSame([], real_reviews_fetch_and_decode(rr_get_api_url()));
+        $this->assertCount(1, $this->http_requests, 'a company without reviews must not hit the API on every page view');
+    }
+
+    /** The API serializes PDO rows fetched with FETCH_BOTH: every column also appears under a numeric key. */
+    public function test_rows_with_duplicate_numeric_keys_are_handled(): void
+    {
+        $row = [];
+        foreach (array_values(self::review()) as $i => $value) {
+            $row[array_keys(self::review())[$i]] = $value;
+            $row[(string) $i] = $value;
+        }
+        $this->respond_with(200, wp_json_encode(['key' => base64_encode(wp_json_encode([$row]))]));
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $this->json_ld_block(), $m);
+        $data = json_decode($m[1], true);
+        $this->assertSame('Great service!', $data['review'][0]['reviewBody']);
+        $this->assertSame('John Smith', $data['review'][0]['author']['name']);
+    }
 }

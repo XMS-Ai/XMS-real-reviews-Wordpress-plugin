@@ -86,4 +86,16 @@ class ShortcodesTest extends WP_UnitTestCase
         $this->assertStringContainsString('Excellent experience', $html);
         $this->assertStringNotContainsString('Meh experience', $html);
     }
+
+    /** Real API answer for a company with no active reviews: HTTP 200 {"error":1}. */
+    public function test_company_without_reviews_sees_no_reviews_message_not_an_error(): void
+    {
+        foreach (['[real_reviews]', '[real_reviews_carousel]'] as $shortcode) {
+            $this->respond_with(200, '{"error":1}');
+            delete_transient('rr_cache_' . md5(rr_get_api_url()));
+            $html = do_shortcode($shortcode);
+            $this->assertStringNotContainsString('Error:', $html, $shortcode);
+            $this->assertStringContainsString('No reviews found.', $html, $shortcode);
+        }
+    }
 }

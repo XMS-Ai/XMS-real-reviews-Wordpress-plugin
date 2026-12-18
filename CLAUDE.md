@@ -48,7 +48,7 @@ assets/
   }
 ]
 ```
-Response may be raw JSON **or** `{"key": "<base64-encoded-json>"}` — handled by `real_reviews_fetch_and_decode()`.
+The API answers HTTP 200 `{"key": "<base64-encoded-json>"}` when there are reviews and HTTP 200 `{"error":1}` when the company has no active reviews (or does not exist); never raw JSON. `real_reviews_fetch_and_decode()` maps `{"error":1}` to an empty list. Rows also carry numeric duplicate keys (PDO `FETCH_BOTH`). Verified 2026-12-18, see `tests/e2e/api-contract-local/README.md`.
 
 ## WordPress Options (wp_options)
 | Option key                    | Default           | Purpose                    |

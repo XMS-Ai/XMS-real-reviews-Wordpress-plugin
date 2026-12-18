@@ -4,3 +4,4 @@
 /composer.json      export-ignore
 /composer.lock      export-ignore
 /phpunit.xml.dist   export-ignore
+/tests/e2e/api-contract-local export-ignore
