@@ -42,7 +42,7 @@ function rr_fetch_business_info() {
     } else {
         $decoded_key = base64_decode($first['key'], true);
         if ($decoded_key !== false) $decoded = json_decode($decoded_key, true);
-        if (!$decoded) $decoded = json_decode($first['key'], true);
+        if (!is_array($decoded)) $decoded = json_decode($first['key'], true);
     }
 
     if (is_array($decoded)) {
@@ -86,7 +86,7 @@ function real_reviews_fetch_and_decode($api_url) {
         if ($decoded_key !== false) {
             $decoded = json_decode($decoded_key, true);
         }
-        if (!$decoded) {
+        if (!is_array($decoded)) {
             $decoded = json_decode($first['key'], true);
         }
     }
@@ -126,5 +126,5 @@ add_action('wp_head', function() {
       ], $reviews)
     ];
     
-    echo '<script type="application/ld+json">' . wp_json_encode($jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+    echo '<script type="application/ld+json">' . wp_json_encode($jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
 });

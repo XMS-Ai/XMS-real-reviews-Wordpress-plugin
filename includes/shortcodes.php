@@ -112,7 +112,7 @@ add_shortcode('real_reviews', function ($atts) {
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof window.initRRGrid === 'function') {
-            window.initRRGrid('<?php echo esc_js($container_id); ?>', <?php echo wp_json_encode($reviews); ?>);
+            window.initRRGrid('<?php echo esc_js($container_id); ?>', <?php echo wp_json_encode($reviews, JSON_HEX_TAG | JSON_HEX_AMP); ?>);
         }
     });
     </script>
@@ -197,7 +197,7 @@ add_shortcode('real_reviews_carousel', function ($atts) {
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof window.initRRCarousel === 'function') {
-            window.initRRCarousel('<?php echo esc_js($container_id); ?>', <?php echo wp_json_encode($reviews); ?>);
+            window.initRRCarousel('<?php echo esc_js($container_id); ?>', <?php echo wp_json_encode($reviews, JSON_HEX_TAG | JSON_HEX_AMP); ?>);
         }
     });
     </script>
