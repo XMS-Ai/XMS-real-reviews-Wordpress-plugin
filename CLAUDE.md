@@ -1,5 +1,8 @@
 # Real Reviews Suite — Plugin Context for Claude
 
+@AGENTS.md — read it first; its **Test gate** section is mandatory.
+
+
 ## Branches and CI
 
 - `dev` is the integration branch; `master` (production, read by the update checker) only accepts PRs from `dev` (`.github/workflows/master-only-from-dev.yml`).
