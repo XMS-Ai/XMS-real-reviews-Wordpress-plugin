@@ -42,7 +42,7 @@ function rr_fetch_business_info() {
     } else {
         $decoded_key = base64_decode($first['key'], true);
         if ($decoded_key !== false) $decoded = json_decode($decoded_key, true);
-        if (!$decoded) $decoded = json_decode($first['key'], true);
+        if (!is_array($decoded)) $decoded = json_decode($first['key'], true);
     }
 
     if (is_array($decoded)) {
@@ -76,7 +76,11 @@ function real_reviews_fetch_and_decode($api_url) {
     $first = json_decode($body, true);
     $decoded = null;
 
-    if (!is_array($first) || !isset($first['key'])) {
+    if (is_array($first) && isset($first['error']) && !isset($first['key'])) {
+        // The API answers {"error":1} (HTTP 200) when the company has no active
+        // reviews: that is an empty list, not a failure. Cached like any result.
+        $decoded = [];
+    } elseif (!is_array($first) || !isset($first['key'])) {
         $maybe = base64_decode($body, true);
         if ($maybe !== false) {
             $decoded = json_decode($maybe, true);
@@ -86,7 +90,7 @@ function real_reviews_fetch_and_decode($api_url) {
         if ($decoded_key !== false) {
             $decoded = json_decode($decoded_key, true);
         }
-        if (!$decoded) {
+        if (!is_array($decoded)) {
             $decoded = json_decode($first['key'], true);
         }
     }
@@ -126,5 +130,5 @@ add_action('wp_head', function() {
       ], $reviews)
     ];
     
-    echo '<script type="application/ld+json">' . wp_json_encode($jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+    echo '<script type="application/ld+json">' . wp_json_encode($jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
 });

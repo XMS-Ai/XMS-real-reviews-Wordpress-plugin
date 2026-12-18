@@ -1,0 +1,7 @@
+# Dev-only test tooling: kept out of the ZIP that the updater installs on client sites
+# (GitHub's archive downloads honor export-ignore).
+/tests/phpunit      export-ignore
+/composer.json      export-ignore
+/composer.lock      export-ignore
+/phpunit.xml.dist   export-ignore
+/tests/e2e/api-contract-local export-ignore

@@ -1,5 +1,15 @@
 # Real Reviews Suite — Plugin Context for Claude
 
+@AGENTS.md — read it first; its **Test gate** section is mandatory.
+
+
+## Branches and CI
+
+- `dev` is the integration branch; `master` (production, read by the update checker) only accepts PRs from `dev` (`.github/workflows/master-only-from-dev.yml`).
+- `.github/workflows/ci.yml` runs `php -l` and the PHPUnit suite (`tests/phpunit/`, official WordPress test suite via `wp-phpunit` + MariaDB) on every PR into `dev`/`master` and every push to `dev`. `tests/e2e/local-wordpress/` is a separate manual end-to-end run.
+- Tests never reach the network: `tests/phpunit/HttpMock.php` intercepts every `wp_remote_*` call through `pre_http_request`.
+- Review data printed inside `<script>` (JSON-LD, grid, carousel) must be encoded with `JSON_HEX_TAG | JSON_HEX_AMP`; tests enforce it.
+
 ## Plugin Overview
 WordPress plugin by Xperience Marketing Solutions (current version: `RR_SUITE_VERSION` in `real-reviews-suite.php`).
 Displays reviews fetched from an external API in multiple widget formats.
@@ -38,7 +48,7 @@ assets/
   }
 ]
 ```
-Response may be raw JSON **or** `{"key": "<base64-encoded-json>"}` — handled by `real_reviews_fetch_and_decode()`.
+The API answers HTTP 200 `{"key": "<base64-encoded-json>"}` when there are reviews and HTTP 200 `{"error":1}` when the company has no active reviews (or does not exist); never raw JSON. `real_reviews_fetch_and_decode()` maps `{"error":1}` to an empty list. Rows also carry numeric duplicate keys (PDO `FETCH_BOTH`). Verified 2026-12-18, see `tests/e2e/api-contract-local/README.md`.
 
 ## WordPress Options (wp_options)
 | Option key                    | Default           | Purpose                    |
