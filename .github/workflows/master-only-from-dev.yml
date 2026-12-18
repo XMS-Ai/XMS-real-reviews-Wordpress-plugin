@@ -1,0 +1,30 @@
+name: Master only from dev
+
+# Branch policy: the only way into `master` is a pull request whose source branch is `dev` of this same repository.
+# This job is a required status check of the `master` ruleset (check name: source-branch-is-dev).
+# It uses no third-party action: the organisation only allows GitHub-owned, verified and selected actions.
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  source-branch-is-dev:
+    name: source-branch-is-dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only dev may be merged into master
+        # The branch name is attacker-controlled input: it goes through env vars, never straight into the script.
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != "dev" ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error title=Blocked by branch policy::Only a pull request from 'dev' of this repository can be merged into 'master'. This one comes from '$HEAD_REPO:$HEAD_REF'. Open your pull request against 'dev' instead."
+            exit 1
+          fi
+          echo "OK: '$HEAD_REF' of $HEAD_REPO -> master"
