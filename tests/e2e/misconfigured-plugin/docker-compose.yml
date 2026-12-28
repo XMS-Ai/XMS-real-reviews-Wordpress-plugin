@@ -22,6 +22,7 @@ services:
         define('DISABLE_WP_CRON', true);
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
+      - ./versions/rr-fixed:/var/www/html/wp-content/plugins/rr-fixed:ro
       - ./versions/rr-current:/var/www/html/wp-content/plugins/rr-current:ro
       - ./versions/rr-5.0:/var/www/html/wp-content/plugins/rr-5.0:ro
       - ./versions/rr-4.9:/var/www/html/wp-content/plugins/rr-4.9:ro

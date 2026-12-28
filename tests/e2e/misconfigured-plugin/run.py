@@ -6,8 +6,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 SITE = "http://localhost:8097"
 VISITS = 5
 OLD_URL = "https://api.realreviewsbyrp.com/6wlgncta5/OtherClient"
-# version folder -> commit it is exported from
-VERSIONS = {"rr-4.1": "73aabea", "rr-4.9": "571372a", "rr-5.0": "27624ec", "rr-current": "origin/master"}
+# version folder -> commit it is exported from (None: the working tree)
+VERSIONS = {"rr-4.1": "73aabea", "rr-4.9": "571372a", "rr-5.0": "27624ec", "rr-current": "origin/master", "rr-fixed": None}
 # scenario -> (options saved in WordPress, probe mode)
 SCENARIOS = {
     "configured (control)": ({"real_reviews_company_id": "Com0000demo"}, ""),
@@ -55,6 +55,7 @@ def visible(page):
 def admin_view(slug):
     page = get(f"/wp-admin/admin.php?page={slug}", browser)
     field = re.search(r'name="real_reviews_company_id"\s+value="([^"]*)"', page)
+    get("/wp-admin/index.php", browser)  # a cache that does not last is seen from the third page on
     # Settings screen, and the WordPress desktop, where an administrator would see a notice
     both = page + get("/wp-admin/index.php", browser)
     warns = re.findall(r'<div[^>]*class="[^"]*(?:notice-(?:error|warning)|rr-flash|rr-warn)[^"]*"[^>]*>(.*?)</div>', both, re.S)
@@ -70,7 +71,7 @@ def run():
         wp("plugin", "deactivate", "--all")
         wp("plugin", "activate", version)
         for scenario, (options, mode) in SCENARIOS.items():
-            wp("eval", "foreach (['real_reviews_company_id','real_reviews_api_url','rr_probe_mode'] as $o) delete_option($o);"
+            wp("eval", "foreach (['real_reviews_company_id','real_reviews_api_url','rr_probe_mode','rr_cache_check'] as $o) delete_option($o);"
                "global $wpdb; $wpdb->query(\"DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%'\");"
                f"foreach (json_decode('{json.dumps(options)}', true) as $k => $v) update_option($k, $v);"
                f"if ('{mode}') update_option('rr_probe_mode', '{mode}');")
@@ -90,7 +91,8 @@ def setup():
     for version, commit in VERSIONS.items():
         target = HERE / "versions" / version
         target.mkdir(parents=True, exist_ok=True)
-        archive = subprocess.run(["git", "archive", commit, "real-reviews-suite.php", "includes", "assets"], cwd=HERE.parents[2], capture_output=True, check=True)
+        pack = ["git", "archive", commit] if commit else ["tar", "-c"]
+        archive = subprocess.run([*pack, "real-reviews-suite.php", "includes", "assets"], cwd=HERE.parents[2], capture_output=True, check=True)
         subprocess.run(["tar", "-x", "-C", str(target)], input=archive.stdout, check=True)
     sh("docker", "compose", "up", "-d", "--wait")
     for _ in range(30):

@@ -1,7 +1,7 @@
 {
-  "version": "5.0",
+  "version": "5.1",
   "download_url": "https://github.com/XMS-Ai/XMS-real-reviews-Wordpress-plugin/archive/refs/heads/master.zip",
   "requires": "5.6",
   "tested": "6.7",
-  "changelog": "<ul><li><strong>Fix:</strong> Review form submissions work again (they were rejected by the API's captcha). The form now sends reviews through your WordPress site instead of the visitor's browser; visitors still do not need to log in.</li><li><strong>New:</strong> API Key setting under Real Reviews &gt; Settings. Paste the key provided by Real Reviews; the review form needs it.</li></ul>"
+  "changelog": "<ul><li><strong>Fix:</strong> A site without a saved Company ID no longer shows the sample (demo) reviews as its own, and no longer adds hidden review data to its pages. Without a Company ID the plugin now shows nothing and hides the review form.</li><li><strong>Fix:</strong> When the API or the update server does not answer, the plugin waits a few minutes before asking again instead of calling on every page view, so a misconfigured or offline site no longer floods the service with requests.</li><li><strong>New:</strong> The plugin now warns the administrator (and only the administrator) when the Company ID is missing, when an old setting left a company to confirm, when the company has no reviews, or when WordPress cannot store the review cache. Visitors never see technical errors.</li></ul>"
 }
