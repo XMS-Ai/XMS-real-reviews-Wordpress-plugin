@@ -123,6 +123,7 @@ function rrsuite_fix_folder_name($source, $remote_source, $upgrader, $hook_extra
 ============================================================== */
 register_activation_hook(RR_SUITE_PATH . 'real-reviews-suite.php', function() {
     delete_transient('rrsuite_update_info');
+    delete_transient('rrsuite_update_failed');
 });
 
 /* ==============================================================
@@ -133,6 +134,8 @@ function rrsuite_get_remote_info() {
     $force = is_admin() && isset($_GET['force-check']) && current_user_can('update_plugins');
     $cached = $force ? false : get_transient('rrsuite_update_info');
     if ($cached !== false) return $cached;
+    // GitHub failed a few minutes ago: WordPress asks several times per admin page.
+    if (!$force && get_transient('rrsuite_update_failed')) return false;
 
     $response = wp_remote_get(RR_SUITE_UPDATE_URL, [
         'timeout'    => 10,
@@ -140,12 +143,15 @@ function rrsuite_get_remote_info() {
     ]);
 
     if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
-        return false;
+        $data = null;
+    } else {
+        $data = json_decode(wp_remote_retrieve_body($response));
     }
 
-    $data = json_decode(wp_remote_retrieve_body($response));
-
-    if (empty($data->version) || empty($data->download_url)) return false;
+    if (empty($data->version) || empty($data->download_url)) {
+        set_transient('rrsuite_update_failed', 1, 10 * MINUTE_IN_SECONDS);
+        return false;
+    }
 
     set_transient('rrsuite_update_info', $data, 12 * HOUR_IN_SECONDS);
 

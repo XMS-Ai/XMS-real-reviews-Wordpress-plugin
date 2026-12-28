@@ -17,13 +17,12 @@ add_shortcode('real_reviews', function ($atts) {
         'title'     => '',
     ], $atts, 'real_reviews');
 
-    $api_url = rr_get_api_url();
     $accent  = get_option('real_reviews_accent_color', '#f39c12');
     $title   = !empty($atts['title']) ? $atts['title'] : get_option('real_reviews_section_title', 'Customer Reviews');
-    $data    = real_reviews_fetch_and_decode($api_url);
+    $data    = rr_get_reviews();
 
     if (is_wp_error($data))
-        return '<p>Error: ' . esc_html($data->get_error_message()) . '</p>';
+        return rr_reviews_error_html($data);
     if (!is_array($data) || empty($data))
         return '<p>No reviews found.</p>';
 
@@ -53,7 +52,7 @@ add_shortcode('real_reviews', function ($atts) {
     }
     $avg            = $count ? round($total / $count, 1) : 0;
     $avg_rounded    = round($avg);
-    $company_id_opt = get_option('real_reviews_company_id', 'Com0000DEMO');
+    $company_id_opt = rr_get_company_id();
     $container_id   = 'rr_grid_' . uniqid();
 
     wp_enqueue_style('rr-suite-style');
@@ -131,12 +130,11 @@ add_shortcode('real_reviews_carousel', function ($atts) {
         'limit'     => 9,
     ], $atts, 'real_reviews_carousel');
 
-    $api_url = rr_get_api_url();
     $accent  = get_option('real_reviews_accent_color', '#f39c12');
-    $data    = real_reviews_fetch_and_decode($api_url);
+    $data    = rr_get_reviews();
 
     if (is_wp_error($data))
-        return '<p>Error: ' . esc_html($data->get_error_message()) . '</p>';
+        return rr_reviews_error_html($data);
     if (!is_array($data) || empty($data))
         return '<p>No reviews found.</p>';
 
@@ -159,11 +157,11 @@ add_shortcode('real_reviews_carousel', function ($atts) {
     $avg_r       = $count_r ? round($total_r / $count_r, 1) : 0;
     $total_count = count($all_reviews);
 
-    $biz_info       = rr_fetch_business_info();
+    $biz_info       = rr_get_business_info();
     $company        = (!is_wp_error($biz_info) && !empty($biz_info['NickName']))
         ? $biz_info['NickName']
         : get_bloginfo('name');
-    $company_id_opt = get_option('real_reviews_company_id', 'Com0000DEMO');
+    $company_id_opt = rr_get_company_id();
 
     $reviews      = array_slice($all_reviews, 0, max(1, intval($atts['limit'])));
     $container_id = 'rrc_' . uniqid();
@@ -209,7 +207,8 @@ add_shortcode('real_reviews_carousel', function ($atts) {
  3.  [real_reviews_form]  —  2-Step Submission Form
 ============================================================== */
 add_shortcode('real_reviews_form', function () {
-    $company_id = get_option('real_reviews_company_id', 'Com0000DEMO');
+    $company_id = rr_get_company_id();
+    if ($company_id === '') return '';
 
     wp_enqueue_style('rr-suite-style');
     wp_enqueue_script('rr-suite-form');
@@ -288,9 +287,8 @@ add_shortcode('real_reviews_badge', function ($atts) {
         'source'   => '',
     ], $atts, 'real_reviews_badge');
 
-    $api_url = rr_get_api_url();
     $accent  = get_option('real_reviews_accent_color', '#f39c12');
-    $data    = real_reviews_fetch_and_decode($api_url);
+    $data    = rr_get_reviews();
 
     if (is_wp_error($data) || !is_array($data)) return '';
 
@@ -308,7 +306,7 @@ add_shortcode('real_reviews_badge', function ($atts) {
     $avg            = $count ? round($total / $count, 1) : 0;
     $avg_r          = round($avg);
     $pos_cls        = 'rr-badge--' . sanitize_html_class($atts['position']);
-    $company_id_opt = get_option('real_reviews_company_id', 'Com0000DEMO');
+    $company_id_opt = rr_get_company_id();
 
     wp_enqueue_style('rr-suite-style');
 
@@ -345,9 +343,8 @@ add_shortcode('real_reviews_featured', function ($atts) {
         'random'    => 'false',
     ], $atts, 'real_reviews_featured');
 
-    $api_url = rr_get_api_url();
     $accent  = get_option('real_reviews_accent_color', '#f39c12');
-    $data    = real_reviews_fetch_and_decode($api_url);
+    $data    = rr_get_reviews();
 
     if (is_wp_error($data) || !is_array($data)) return '';
 
@@ -407,9 +404,8 @@ add_shortcode('real_reviews_score', function ($atts) {
         'label'      => 'Based on',
     ], $atts, 'real_reviews_score');
 
-    $api_url = rr_get_api_url();
     $accent  = get_option('real_reviews_accent_color', '#f39c12');
-    $data    = real_reviews_fetch_and_decode($api_url);
+    $data    = rr_get_reviews();
 
     if (is_wp_error($data) || !is_array($data)) return '';
 
@@ -425,7 +421,7 @@ add_shortcode('real_reviews_score', function ($atts) {
     }
     $avg            = $count ? round($total / $count, 1) : 0;
     $avg_r          = round($avg);
-    $company_id_opt = get_option('real_reviews_company_id', 'Com0000DEMO');
+    $company_id_opt = rr_get_company_id();
 
     wp_enqueue_style('rr-suite-style');
 

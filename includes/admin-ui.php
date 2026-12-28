@@ -41,6 +41,52 @@ add_filter('admin_body_class', function($classes) {
 });
 
 /* ==============================================================
+   WARNINGS FOR THE ADMINISTRATOR
+============================================================== */
+add_action('admin_init', 'rrsuite_check_cache');
+/**
+ * Checks from one admin page to the next that WordPress keeps what it stores. A broken object cache keeps it only during
+ * the request, so it cannot be seen in one page. One loss is normal (someone emptied the cache); two in a row are not.
+ */
+function rrsuite_check_cache() {
+    if (wp_doing_ajax() || !current_user_can('manage_options')) return;
+    $check = get_option('rr_cache_check');
+    $found = get_transient('rr_cache_check') !== false;
+    if ($found && empty($check['lost'])) return;
+
+    $recent = is_array($check) && time() - $check['at'] < HOUR_IN_SECONDS;
+    $lost   = !$found && $recent ? $check['lost'] + 1 : 0;
+    set_transient('rr_cache_check', 1, DAY_IN_SECONDS);
+    update_option('rr_cache_check', ['at' => time(), 'lost' => $lost], false);
+}
+
+add_action('admin_notices', 'rrsuite_admin_notices');
+function rrsuite_admin_notices() {
+    if (!current_user_can('manage_options')) return;
+    $screen = get_current_screen();
+    if (!$screen || (!in_array($screen->id, ['dashboard', 'plugins'], true) && !preg_match('/_page_(' . implode('|', RR_PAGES) . ')$/', $screen->id))) return;
+
+    $company  = rr_get_company_id();
+    $warnings = [];
+    if ($company === '') {
+        $old     = basename((string) get_option('real_reviews_api_url', ''));
+        $warning = 'The Company ID is not saved, so the site shows no reviews and the review form is hidden.';
+        if ($old !== '') $warning .= ' An older version of the plugin used "' . $old . '". Confirm that it is your company before you save it.';
+        $warnings[] = $warning;
+    } elseif (get_transient('rr_cache_' . md5(rr_get_api_url())) === []) {
+        $warnings[] = 'The company "' . $company . '" has no active reviews or does not exist. Check the Company ID.';
+    }
+    $check = get_option('rr_cache_check');
+    if (!empty($check['lost']) && $check['lost'] >= 2) {
+        $warnings[] = 'WordPress cannot store the reviews, so every visit asks for them again and the site is slower. Check the object cache of the site (wp-content/object-cache.php).';
+    }
+    foreach ($warnings as $warning) {
+        echo '<div class="notice notice-warning rr-warn"><p><strong>Real Reviews:</strong> ' . esc_html($warning)
+            . ' <a href="' . esc_url(admin_url('admin.php?page=real-reviews-settings')) . '">Open the settings</a></p></div>';
+    }
+}
+
+/* ==============================================================
    ADMIN STYLES
 ============================================================== */
 add_action('admin_head', 'rrsuite_admin_inline_css');
@@ -61,6 +107,8 @@ body.rrsuite-active #screen-meta,
 body.rrsuite-active .notice,
 body.rrsuite-active .updated,
 body.rrsuite-active .error           { display: none !important; }
+/* The warnings of this plugin are the exception */
+body.rrsuite-active .notice.rr-warn  { display: block !important; margin: 16px 20px !important; }
 
 /* CSS vars */
 :root {
@@ -769,7 +817,7 @@ add_action('admin_init', function() {
         && isset($_GET['flush_cache'])
         && current_user_can('manage_options')
     ) {
-        delete_transient('rr_cache_' . md5(rr_get_api_url()));
+        rr_clear_cache();
         set_transient('rrsuite_flash', ['type' => 'success', 'msg' => '✅ Review cache cleared — fresh data will load on the next visit.'], 30);
         wp_redirect(admin_url('admin.php?page=real-reviews-settings'));
         exit;
@@ -779,7 +827,7 @@ add_action('admin_init', function() {
 function real_reviews_settings_page() {
     $accent  = get_option('real_reviews_accent_color',  '#f39c12');
     $title   = get_option('real_reviews_section_title', 'Customer Reviews');
-    $comp_id = get_option('real_reviews_company_id',    'Com0000DEMO');
+    $comp_id = rr_get_company_id();
 
     // Flash notice (after cache flush redirect)
     $flash = get_transient('rrsuite_flash');
@@ -827,8 +875,8 @@ function real_reviews_settings_page() {
                             <input class="rr-input" type="text"
                                    name="real_reviews_company_id"
                                    value="<?php echo esc_attr($comp_id); ?>"
-                                   placeholder="Com0000DEMO">
-                            <p class="rr-hint">Your unique ID from the Real Reviews dashboard (e.g. <code>Com0000DEMO</code>).</p>
+                                   placeholder="Com0000YourCompany">
+                            <p class="rr-hint">Your unique ID from the Real Reviews dashboard. Without it the plugin shows no reviews. <code>Com0000DEMO</code> shows sample reviews: use it only for testing.</p>
                         </div>
                         <div class="rr-field">
                             <label class="rr-label">API Key</label>
