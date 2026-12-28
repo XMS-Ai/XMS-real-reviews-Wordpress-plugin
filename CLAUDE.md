@@ -53,7 +53,7 @@ The API answers HTTP 200 `{"key": "<base64-encoded-json>"}` when there are revie
 ## WordPress Options (wp_options)
 | Option key                    | Default           | Purpose                    |
 |-------------------------------|-------------------|----------------------------|
-| `real_reviews_company_id`     | `Com0000DEMO`     | API identifier              |
+| `real_reviews_company_id`     | none              | API identifier. Read it with `rr_get_company_id()`; without it nothing is requested or published. The demo is shown only when `Com0000DEMO` is saved |
 | `real_reviews_accent_color`   | `#f39c12`         | Star/highlight color        |
 | `real_reviews_section_title`  | `Customer Reviews`| Grid section heading        |
 | `real_reviews_api_key`        | empty             | Key for review submission (same as the API's `PLUGIN_API_KEY`); never sent to the browser |
@@ -61,7 +61,10 @@ The API answers HTTP 200 `{"key": "<base64-encoded-json>"}` when there are revie
 ## Transient Cache
 - Key: `rr_cache_{md5($api_url)}`
 - TTL: 12 hours (`12 * HOUR_IN_SECONDS`)
-- Cleared via: Settings page → "Clear Review Cache" button
+- Cleared via: Settings page → "Clear Review Cache" button (`rr_clear_cache()`)
+- After a failure the same address is not requested for 10 minutes: `rr_fail_{md5($api_url)}` for the API, `rrsuite_update_failed` for GitHub ("Check again" skips it)
+- Pages must use `rr_get_reviews()` and `rr_get_business_info()`, which apply the company check and that wait. `real_reviews_fetch_and_decode()` only downloads
+- `rrsuite_check_cache()` warns the administrator when WordPress loses what it stores on two admin pages in a row (option and transient `rr_cache_check`)
 
 ## Shortcodes
 | Shortcode                 | Output                                        |
@@ -89,6 +92,7 @@ The API answers HTTP 200 `{"key": "<base64-encoded-json>"}` when there are revie
 - All admin pages use `rrsuite-active` body class for full-width override
 - CSS vars defined in `rrsuite_admin_inline_css()`
 - Component: `rrsuite_panel_header($active_page)` renders shared header + tabs
+- Warnings of the plugin (`rrsuite_admin_notices()`) carry the class `rr-warn`: every other WordPress notice is hidden on the plugin pages
 - Flash notices use transient `rrsuite_flash` (30s TTL)
 - Pages registered: `rrsuite-main`, `real-reviews-settings`, `real-reviews-shortcode`
 

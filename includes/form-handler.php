@@ -19,6 +19,12 @@ function rr_ajax_submit_review() {
         wp_send_json_error(['code' => 'not_configured'], 503);
     }
 
+    $company_id = rr_get_company_id();
+    if ($company_id === '') {
+        error_log('Real Reviews: no Company ID set (Real Reviews > Settings); review not sent.');
+        wp_send_json_error(['code' => 'not_configured'], 503);
+    }
+
     $star    = isset($_POST['star']) ? (int) $_POST['star'] : 0;
     $name    = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
     $email   = sanitize_email(wp_unslash($_POST['email'] ?? ''));
@@ -42,7 +48,7 @@ function rr_ajax_submit_review() {
             'X-RR-Plugin-Key' => $api_key,
         ],
         'body' => wp_json_encode([
-            'CompanyId'   => get_option('real_reviews_company_id', 'Com0000DEMO'),
+            'CompanyId'   => $company_id,
             'star'        => $star,
             'nameUser'    => $name,
             'emailUser'   => $email,
